@@ -1,0 +1,117 @@
+import { Navigate, Outlet, useNavigate, Link, useLocation } from 'react-router-dom';
+
+export default function DashboardLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+  // Proteksi Halaman: Jika tidak ada token JWT, paksa kembali ke login
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Fungsi Logout
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    navigate('/login');
+  };
+
+  // Konfigurasi Menu Sidebar
+  const navItems = [
+    { name: 'Beranda', path: '/dashboard', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+    )},
+    { name: 'Data Penduduk', path: '/dashboard/penduduk', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+    )}
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex font-sans selection:bg-emerald-200">
+      
+      {/* Sidebar - Desain Elegan Putih Kaca */}
+      <aside className="w-72 bg-white border-r border-gray-100 flex flex-col shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-10 hidden md:flex">
+        
+        {/* Logo & Judul Aplikasi */}
+        <div className="h-20 flex items-center px-8 border-b border-gray-50">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+          </div>
+          <span className="ml-3 text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-600">
+            Portal Desa
+          </span>
+        </div>
+
+        {/* Menu Navigasi */}
+        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+          {navItems.map((item) => {
+            // Logika untuk mendeteksi apakah menu sedang aktif
+            const isActive = location.pathname === item.path || (item.path !== '/dashboard' && location.pathname.startsWith(item.path));
+            return (
+              <Link
+                key={item.name}
+                to={item.path}
+                className={`flex items-center px-4 py-3.5 rounded-2xl transition-all duration-300 group ${
+                  isActive 
+                    ? 'bg-emerald-50 text-emerald-700 font-bold shadow-sm' 
+                    : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-medium'
+                }`}
+              >
+                <div className={`${isActive ? 'text-emerald-600' : 'text-gray-400 group-hover:text-emerald-500'} transition-colors duration-300`}>
+                  {item.icon}
+                </div>
+                <span className="ml-3">{item.name}</span>
+                {isActive && (
+                  <div className="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Profil User di Bawah Sidebar */}
+        <div className="p-4 border-t border-gray-100">
+          <div className="flex items-center px-4 py-3 rounded-2xl bg-gray-50 border border-gray-100 transition-all hover:bg-white hover:shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-emerald-100 border-2 border-white shadow-sm flex items-center justify-center text-emerald-700 font-bold text-lg">
+              {user.username ? user.username.charAt(0).toUpperCase() : 'U'}
+            </div>
+            <div className="ml-3 flex-1 overflow-hidden">
+              <p className="text-sm font-bold text-gray-900 truncate">{user.username || 'Admin'}</p>
+              <p className="text-xs font-medium text-gray-500 capitalize">{user.role || 'Pegawai'}</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Area Konten Utama */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        
+        {/* Header Atas */}
+        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-8 sticky top-0 z-20">
+          <h1 className="text-2xl font-extrabold text-gray-800 tracking-tight">
+            {location.pathname === '/dashboard' ? 'Ringkasan Beranda' : 'Manajemen Data Penduduk'}
+          </h1>
+          
+          {/* Tombol Logout Estetik */}
+          <button
+            onClick={handleLogout}
+            className="flex items-center px-5 py-2.5 bg-white border border-gray-200 text-gray-600 text-sm font-bold rounded-xl hover:bg-red-50 hover:text-red-600 hover:border-red-200 focus:ring-4 focus:ring-red-50 transition-all duration-300 shadow-sm"
+          >
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+            Keluar Sistem
+          </button>
+        </header>
+
+        {/* Slot Konten Halaman (Outlet React Router) */}
+        <div className="flex-1 overflow-y-auto p-8">
+          <div className="max-w-7xl mx-auto">
+            <Outlet />
+          </div>
+        </div>
+      </main>
+
+    </div>
+  );
+}
